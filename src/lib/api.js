@@ -9,14 +9,14 @@ const modName = "api.js";
 export const numbersQuery = query(async () => {
   "use server";
   // logFn(modName, "numbersQuery");
-  log("- numbersQuery")
+  log("- numbersQuery");
   const r = await getData("numbers", "data");
   return r;
 }, "numbersQuery");
 
 export const addNumberAction = action(async (formData) => {
   "use server";
-  log("- addNumberAction")
+  log("- addNumberAction");
   // logFn(modName, "addNumberAction")
   try {
     const itm = formData.get("item");
@@ -38,7 +38,7 @@ export const addNumberAction = action(async (formData) => {
 export const lettersQuery = query(async () => {
   "use server";
   // logFn(modName, "lettersQuery");
-  log("- lettersQuery")
+  log("- lettersQuery");
   const r = await getData("letters", "data");
   return r;
 }, "lettersQuery");
@@ -46,12 +46,14 @@ export const lettersQuery = query(async () => {
 export const addLetterAction = action(async (formData) => {
   "use server";
   // logFn(modName, "addLetterAction")
-  log("- addLetterAction")
-  const itm = formData.get("item");
-  // log('itm:', itm)
+  log("- addLetterAction");
+  const letter = formData.get("letter");
+  const word = formData.get("word");
+  const newLetter = { letter, word };
   const letters = await getData("letters", "data");
+
   // log('letters:', letters)
-  const toSet = letters ? [...letters, itm] : [itm];
+  const toSet = letters ? [...letters, newLetter] : [newLetter];
   // log('toSet', toSet)
   await setData("letters", "data", toSet);
   // return json(true, { revalidate: "lettersQuery" })

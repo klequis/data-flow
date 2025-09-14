@@ -14,29 +14,40 @@ import { isServer } from "solid-js/web";
 const log = console.log;
 
 export default function Home() {
-  log("- Home: isServer", {isServer, time: time()});
-  const numbers = createAsync(() => numbersQuery(), {deferStream: true});
-  const letters = createAsync(() => lettersQuery(), { deferStream: true});
-  const specialChars = createAsync(() => specialCharsQuery(), {deferStream: true})
-
-  const subNumbers = useSubmission(addNumberAction)
-  const subLetters = useSubmission(addLetterAction)
-  const subSpecial = useSubmission(addSpecialCharAction)
+  log("- Home: isServer", { isServer, time: time() });
+  const numbers = createAsync(() => numbersQuery(), { deferStream: true });
+  const letters = createAsync(() => lettersQuery(), { deferStream: true });
+  const specialChars = createAsync(() => specialCharsQuery(), {
+    deferStream: true,
+  });
   // const specialChars = createAsync(
   //   (() => {
   //     console.log("- specialChars");
   //     return () => specialCharsQuery();
   //   })()
   // );
-  onMount(() => log("- onMount: isServer", {isServer, time: time()}))
+
+  // const subNumbers = useSubmission(addNumberAction);
+  const subLetters = useSubmission(addLetterAction);
+  // const subSpecial = useSubmission(addSpecialCharAction);
+
+  onMount(() => log("- onMount: isServer", { isServer, time: time() }));
+
+  // createEffect(() => {
+  //   log("subNumbers.pending", subNumbers.pending);
+  //   log("subNumbers.result", subNumbers.result); //* string || undefined
+  //   log("subNumbers.input", subNumbers.input?.[0].get("item"));
+  //   log("subNumbers.input", subNumbers.input)
+  //   log("subNumbers.error", subNumbers.error?.message)
+  // });
 
   createEffect(() => {
-
-    log("subNumbers.pending", subNumbers.pending);
-    log("subNumbers.result", subNumbers.result); //* string || undefined
-    log("subNumbers.input", subNumbers.input?.[0].get("item"));
-    log("subNumbers.input", subNumbers.input)
-    log("subNumbers.error", subNumbers.error?.message)
+    log("subLetters.pending", subLetters.pending);
+    log("subLetters.result", subLetters.result); //* string || undefined
+    log("subLetters.input", subLetters.input);
+    log("subLetters.input", subLetters.input?.[0].get("letter"));
+    log("subLetters.input", subLetters.input?.[0].get("word"));
+    log("subLetters.error", subLetters.error?.message);
   });
 
   return (
@@ -47,12 +58,12 @@ export default function Home() {
         <input id="item" name="item" value="" />
         <input type="submit" value="submit" />
       </form>
-      <Show when={specialChars()}>
+      {/* <Show when={specialChars()}>
         <p>special chars: {specialChars().toString()}</p>
-      </Show>
+      </Show> */}
 
       <h2>Numbers</h2>
-      <h1>input {subNumbers.input?.[0]}</h1>
+      {/* <h1>input {subNumbers.input?.[0]}</h1> */}
       <form action={addNumberAction} method="post">
         <input id="item" name="item" value="" />
         <input type="submit" value="submit" />
@@ -63,12 +74,50 @@ export default function Home() {
 
       <h2>Letters</h2>
       <form action={addLetterAction} method="post">
-        <input id="item" name="item" value="" />
+        <input id="letter" name="letter" value="" />
+        <input id="word" name="word" value="" />
         <input type="submit" value="submit" />
       </form>
       <Show when={letters()}>
-        <p>letters: {letters().toString()}</p>
+        {/* <For each={letters()}>{(l) => console.log("letter", l.letter)}</For> */}
+        <ul>
+          {/* <For each={letters()}>{(l) => <li>{l.letter}</li>}</For> */}
+          <For each={letters()}>{(l) => <Letter letter={l} />}</For>
+          {/* {subLetters.pending ? <li class="pending-data">{subLetters.input?.[0].get("letter")}</li> : null} */}
+          {subLetters.pending ? <Letter sub={subLetters} pending={true} /> : null}
+        </ul>
       </Show>
     </main>
   );
 }
+
+function Letter(props) {
+  console.log("props", props);
+  if (props.pending) {
+    console.log("pending");
+  } else {
+    console.log("NOT pending");
+  }
+  const letter = props.pending
+    ? props.sub.input?.[0].get("letter")
+    : props.letter.letter;
+  const word = props.pending
+    ? props.sub.input?.[0].get("word")
+    : props.letter.word;
+  return (
+    <li class={props.pending ? "pending-data" : ""}>
+      {letter}, {word}
+    </li>
+  );
+}
+
+// {l => `{letter: ${l.letter}, word: ${l.word}}`}
+/*
+<ul>
+  <For each={letters()}>
+    {{<li>{(l) => l}</li>}}
+    {<li>{(l) => `{letter: ${l.letter}, word: ${l.word}}`}</li>}
+    {{<li>{(l) => `{letter: ${l}, word: ${l}`}</li>}}
+  </For>
+</ul>
+*/
