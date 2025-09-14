@@ -91,6 +91,8 @@ export default function Home() {
   );
 }
 
+//! Pending should not be in the 03.multi-input-for-1-action
+//! branch but was don't accidentially. Leave it for now.
 function Letter(props) {
   console.log("props", props);
   if (props.pending) {
