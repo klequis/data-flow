@@ -42,12 +42,12 @@ export default function Home() {
   // });
 
   createEffect(() => {
-    log("subLetters.pending", subLetters.pending);
-    log("subLetters.result", subLetters.result); //* string || undefined
-    log("subLetters.input", subLetters.input);
-    log("subLetters.input", subLetters.input?.[0].get("letter"));
-    log("subLetters.input", subLetters.input?.[0].get("word"));
-    log("subLetters.error", subLetters.error?.message);
+    // log("subLetters.pending", subLetters.pending);
+    // log("subLetters.result", subLetters.result); //* string || undefined
+    // log("subLetters.input", subLetters.input);
+    // log("subLetters.input", subLetters.input?.[0].get("letter"));
+    // log("subLetters.input", subLetters.input?.[0].get("word"));
+    // log("subLetters.error", subLetters.error?.message);
   });
 
   return (
@@ -79,31 +79,37 @@ export default function Home() {
         <input type="submit" value="submit" />
       </form>
       <Show when={letters()}>
-        {/* <For each={letters()}>{(l) => console.log("letter", l.letter)}</For> */}
         <ul>
-          {/* <For each={letters()}>{(l) => <li>{l.letter}</li>}</For> */}
-          <For each={letters()}>{(l) => <Letter letter={l} />}</For>
-          {/* {subLetters.pending ? <li class="pending-data">{subLetters.input?.[0].get("letter")}</li> : null} */}
-          {subLetters.pending ? <Letter sub={subLetters} pending={true} /> : null}
+          <For each={letters()}>
+            {(l) => (
+              <li>
+                {l.letter}, {l.word}
+              </li>
+            )}
+          </For>
+          {subLetters.pending ? (
+            <li class="pending-data">
+              {subLetters.input?.[0].get("letter")},{" "}
+              {subLetters.input?.[0].get("word")}
+            </li>
+          ) : null}
         </ul>
       </Show>
     </main>
   );
 }
 
-//! Pending should not be in the 03.multi-input-for-1-action
-//! branch but was don't accidentially. Leave it for now.
 function Letter(props) {
-  console.log("props", props);
-  if (props.pending) {
-    console.log("pending");
-  } else {
-    console.log("NOT pending");
-  }
-  const letter = props.pending
+  console.log("Letter: props.pending:", props?.sub.pending);
+  // if (props.pending) {
+  //   console.log("pending");
+  // } else {
+  //   console.log("NOT pending");
+  // }
+  const letter = props.sub.pending
     ? props.sub.input?.[0].get("letter")
     : props.letter.letter;
-  const word = props.pending
+  const word = props.sub.pending
     ? props.sub.input?.[0].get("word")
     : props.letter.word;
   return (
@@ -112,6 +118,29 @@ function Letter(props) {
     </li>
   );
 }
+
+//! In this version I was passing a pending prop
+//! but that information is alread in the submission
+//! in props.
+// function Letter(props) {
+//   console.log("props", props);
+//   // if (props.pending) {
+//   //   console.log("pending");
+//   // } else {
+//   //   console.log("NOT pending");
+//   // }
+//   const letter = props.pending
+//     ? props.sub.input?.[0].get("letter")
+//     : props.letter.letter;
+//   const word = props.pending
+//     ? props.sub.input?.[0].get("word")
+//     : props.letter.word;
+//   return (
+//     <li class={props.pending ? "pending-data" : ""}>
+//       {letter}, {word}
+//     </li>
+//   );
+// }
 
 // {l => `{letter: ${l.letter}, word: ${l.word}}`}
 /*
